@@ -7,9 +7,9 @@ export async function generateMetadata() {
   return {
     title: p.brand + " — недвижимость " + p.location,
     description:
-      "Квартиры и номера для покупки и аренды " +
+      "Покупка, продажа и аренда квартир, номеров, загородных домов и коммерческих помещений " +
       p.location +
-      ". Фотографии, цены и условия.",
+      ". Юридическое сопровождение и проверка чистоты сделок.",
   };
 }
 export default async function Page() {

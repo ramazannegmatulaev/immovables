@@ -23,7 +23,13 @@ export async function getProfile(): Promise<Profile> {
     .from(settings)
     .where(eq(settings.id, "profile"))
     .get();
-  return row ? JSON.parse(row.data) : defaults;
+  // A saved profile takes precedence, including deliberately cleared numbers.
+  if (row) return { ...defaults, ...JSON.parse(row.data) };
+  return {
+    ...defaults,
+    phone: env.REALTOR_PHONE || "",
+    secondPhone: env.SECOND_REALTOR_PHONE || "",
+  };
 }
 export async function catalog(): Promise<Catalog> {
   const [profile, access, rows] = await Promise.all([

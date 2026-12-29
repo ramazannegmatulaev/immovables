@@ -15,6 +15,7 @@ import {
   period,
   kinds,
   deals,
+  saleTypes,
   type Catalog,
   type Listing,
 } from "./model";
@@ -51,6 +52,8 @@ export default function Admin({
     prefs ? "profile" : "all",
   );
   const [selected, setSelected] = useState<Listing>();
+  const [deal, setDeal] = useState<string>(deals[0]);
+  const [kind, setKind] = useState<string>(kinds[0]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [busy, wait] = useState(false),
     [error, setError] = useState(""),
@@ -68,6 +71,8 @@ export default function Admin({
     urls.current = [];
     setPage(to);
     setSelected(item);
+    setDeal(item?.deal || deals[0]);
+    setKind(item?.kind || kinds[0]);
     setPhotos(item?.photos.map((url) => ({ url })) || []);
     setError("");
     notify("");
@@ -121,6 +126,8 @@ export default function Admin({
       "save",
       {
         ...input,
+        guests: input.guests || 0,
+        saleType: input.saleType || undefined,
         id: selected?.id,
         visible: form.has("visible"),
         photos: photos.map((p, i) => (p.file ? "new-" + i : p.url)),
@@ -223,7 +230,7 @@ export default function Admin({
                 </button>
               )}
             </div>
-            {!p.phone && !p.telegram && (
+            {!p.phone && !p.secondPhone && !p.telegram && (
               <p>
                 Укажите телефон или Telegram в настройках сайта, чтобы клиенты
                 могли с вами связаться.
@@ -331,16 +338,7 @@ export default function Admin({
               </label>
             </div>
             <label>
-              Имя риэлтора
-              <input
-                name="name"
-                required
-                maxLength={60}
-                defaultValue={p.name}
-              />
-            </label>
-            <label>
-              О себе
+              О нас
               <textarea
                 name="bio"
                 maxLength={1200}
@@ -349,18 +347,45 @@ export default function Admin({
               />
             </label>
             <p>
-              Укажите хотя бы один способ связи. Контакты будут видны в
+              Укажите хотя бы один способ связи. Оба телефона будут видны в
               каталоге.
             </p>
             <div className="pair">
               <label>
-                Телефон
+                Первый риэлтор
+                <input
+                  name="name"
+                  required
+                  maxLength={60}
+                  defaultValue={p.name}
+                />
+              </label>
+              <label>
+                Телефон первого риэлтора
                 <input
                   name="phone"
                   type="tel"
                   maxLength={24}
                   placeholder="+7 (___) ___-__-__"
                   defaultValue={p.phone}
+                />
+              </label>
+              <label>
+                Второй риэлтор
+                <input
+                  name="secondName"
+                  maxLength={60}
+                  defaultValue={p.secondName}
+                />
+              </label>
+              <label>
+                Телефон второго риэлтора
+                <input
+                  name="secondPhone"
+                  type="tel"
+                  maxLength={24}
+                  placeholder="+7 (___) ___-__-__"
+                  defaultValue={p.secondPhone}
                 />
               </label>
               <label>
@@ -402,8 +427,12 @@ export default function Admin({
             </label>
             <div className="pair">
               <label>
-                Тип жилья
-                <select name="kind" defaultValue={x?.kind}>
+                Тип объекта
+                <select
+                  name="kind"
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value)}
+                >
                   {kinds.map((k) => (
                     <option key={k}>{k}</option>
                   ))}
@@ -411,12 +440,27 @@ export default function Admin({
               </label>
               <label>
                 Тип сделки
-                <select name="deal" defaultValue={x?.deal}>
+                <select
+                  name="deal"
+                  value={deal}
+                  onChange={(e) => setDeal(e.target.value)}
+                >
                   {deals.map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
               </label>
+              {deal === "Продажа" && (
+                <label>
+                  Категория продажи
+                  <select name="saleType" defaultValue={x?.saleType || ""}>
+                    <option value="">Не указана</option>
+                    {saleTypes.map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Район *
                 <input
@@ -467,25 +511,27 @@ export default function Admin({
                 />
               </label>
               <label>
-                Этаж *
+                {kind === "Загородный дом" ? "Количество этажей *" : "Этаж *"}
                 <input
                   name="floor"
                   required
                   maxLength={25}
                   defaultValue={x?.floor}
-                  placeholder="4 из 9"
+                  placeholder={kind === "Загородный дом" ? "2" : "4 из 9"}
                 />
               </label>
-              <label>
-                Количество гостей
-                <input
-                  name="guests"
-                  type="number"
-                  min="0"
-                  max="100"
-                  defaultValue={x?.guests || ""}
-                />
-              </label>
+              {kind !== "Коммерческое помещение" && (
+                <label>
+                  Количество гостей
+                  <input
+                    name="guests"
+                    type="number"
+                    min="0"
+                    max="100"
+                    defaultValue={x?.guests || ""}
+                  />
+                </label>
+              )}
               <label>
                 Залог
                 <input

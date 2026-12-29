@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     const result = profileSchema.safeParse(input);
     if (!result.success)
       return fail(
-        "Проверьте поля и укажите телефон или имя пользователя Telegram",
+        "Проверьте имена и телефоны. Укажите хотя бы один телефон или имя пользователя Telegram.",
       );
     const data = JSON.stringify(result.data);
     await db

@@ -1131,3 +1131,127 @@ select {
     transition: none !important;
   }
 }
+
+#services {
+  scroll-margin-top: 28px;
+  margin-bottom: 48px;
+  border-top: 1px solid var(--line);
+  padding-top: 42px;
+}
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 42px;
+  margin: 30px 0;
+}
+.serviceGrid p {
+  margin-top: 12px;
+  color: #51616b;
+  line-height: 1.65;
+}
+.agents,
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.agent strong,
+.agent span span {
+  display: block;
+}
+.agent span span {
+  color: var(--green);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.agent .roundIcon {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  flex: none;
+}
+.agent:hover .roundIcon {
+  background: var(--green);
+  color: white;
+}
+footer .agents {
+  gap: 24px;
+  font-size: 0.94rem;
+  flex-wrap: wrap;
+}
+footer .agent {
+  gap: 9px;
+}
+dialog .agents {
+  align-items: stretch;
+  flex-direction: column;
+}
+dialog .agent {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+dialog .agent:hover {
+  border-color: var(--green);
+}
+.pop.deal {
+  max-height: 360px;
+}
+.pop.deal button.saleChoice {
+  padding-left: 28px;
+  color: #51616b;
+  font-size: 0.9rem;
+}
+.market {
+  display: inline-block;
+  background: var(--tint);
+  color: #006e5e;
+  font-weight: 650;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+@media (min-width: 731px) {
+  .pop.kind,
+  .pop.deal {
+    min-width: 270px;
+  }
+}
+@media (max-width: 1000px) {
+  footer {
+    flex-wrap: wrap;
+  }
+  .serviceGrid {
+    gap: 20px;
+  }
+}
+@media (max-width: 730px) {
+  .serviceGrid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    margin: 22px 0;
+  }
+  .serviceGrid .roundIcon {
+    margin-bottom: 10px;
+    width: 44px;
+    height: 44px;
+  }
+  .serviceGrid p {
+    margin-top: 7px;
+  }
+  #services {
+    padding-top: 28px;
+    margin-bottom: 32px;
+  }
+  #services button {
+    width: 100%;
+    padding: 10px 12px;
+  }
+  footer .agents {
+    grid-column: span 2;
+    gap: 14px 28px;
+  }
+  .list .market {
+    margin-top: 6px;
+  }
+}

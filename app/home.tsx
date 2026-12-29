@@ -20,6 +20,8 @@ import {
   Check,
   Building2,
   KeyRound,
+  House,
+  Scale,
   Wallet,
   MapPinned,
   Clock,
@@ -32,6 +34,7 @@ import {
   amount,
   period,
   deals,
+  saleTypes,
   kinds,
   type Listing,
   type Catalog,
@@ -117,8 +120,8 @@ function FiltersBar({
     };
   }, []);
   const fields = [
-    ["deal", "Тип сделки", <KeyRound key="d" />, deals],
-    ["kind", "Тип жилья", <Building2 key="k" />, kinds],
+    ["deal", "Тип сделки", <KeyRound key="d" />, [...deals, ...saleTypes]],
+    ["kind", "Тип объекта", <Building2 key="k" />, kinds],
     ["district", "Район", <MapPin key="r" />, districts],
     ["price", "Цена, ₽", <Wallet key="p" />, []],
   ] as const;
@@ -184,10 +187,15 @@ function FiltersBar({
                   </button>
                 </form>
               ) : (
-                <div className="pop">
+                <div className={"pop " + id}>
                   {["", ...options].map((option) => (
                     <button
                       key={option}
+                      className={
+                        id === "deal" && saleTypes.some((t) => t === option)
+                          ? "saleChoice"
+                          : ""
+                      }
                       onClick={() => {
                         set({ ...value, [id]: option });
                         toggle("");
@@ -197,7 +205,7 @@ function FiltersBar({
                         (id === "district"
                           ? "Все районы"
                           : id === "kind"
-                            ? "Любое жильё"
+                            ? "Все объекты"
                             : "Все сделки")}
                       {current === option && <Check size={17} />}
                     </button>
@@ -222,6 +230,76 @@ function FiltersBar({
   );
 }
 
+function AgentPhones({ p }: { p: Profile }) {
+  const people = [
+    { name: p.name, phone: p.phone },
+    { name: p.secondName, phone: p.secondPhone },
+  ];
+  return (
+    <div className="agents">
+      {people.map(({ name, phone }, index) => {
+        if (!phone) return null;
+        const number = phone.replace(/[^\d+]/g, "");
+        const label = number.replace(
+          /^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/,
+          "+7 ($1) $2-$3-$4",
+        );
+        return (
+          <a key={index} href={"tel:" + number} className="agent">
+            <span className="roundIcon">
+              <Phone size={19} />
+            </span>
+            <span>
+              <strong>{name}</strong>
+              <span>{label}</span>
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+function Services({ contact }: { contact: () => void }) {
+  const services = [
+    {
+      icon: House,
+      title: "Купля-продажа",
+      text: "Поможем купить или продать вторичное жильё, подобрать квартиру в новостройке и оформить переуступку прав.",
+    },
+    {
+      icon: KeyRound,
+      title: "Аренда и сдача",
+      text: "Подберём квартиру, загородный дом или коммерческое помещение для аренды. Собственникам поможем найти арендаторов.",
+    },
+    {
+      icon: Scale,
+      title: "Полное юридическое сопровождение",
+      text: "Проверим юридическую чистоту сделки и документы сторон. Поможем согласовать условия договора и сопроводим сделку до завершения.",
+    },
+  ];
+  return (
+    <section id="services">
+      <h2>Наши услуги</h2>
+      <div className="serviceGrid">
+        {services.map(({ icon: Icon, title, text }) => (
+          <div key={title}>
+            <div className="roundIcon">
+              <Icon />
+            </div>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+      <button className="primary" onClick={contact}>
+        <Phone size={18} />
+        Обсудить задачу с риэлтором
+      </button>
+    </section>
+  );
+}
+
 function Contact({
   p,
   about,
@@ -235,15 +313,16 @@ function Contact({
   manage: () => void;
   item?: Listing;
 }) {
-  const number = p.phone.replace(/[^\d+]/g, "");
   const url = item ? location.origin + "/?object=" + item.id : "";
   return (
     <div className="pad">
       <div className="roundIcon">{about ? <UserRound /> : <Phone />}</div>
-      <h2>{about ? "О риэлторе" : "Связаться с риэлтором"}</h2>
-      <h3>
-        {p.name} · {p.city}
-      </h3>
+      <h2>{about ? "О нас" : "Связаться с риэлтором"}</h2>
+      {about && (
+        <h3>
+          {p.brand} · {p.city}
+        </h3>
+      )}
       {about && <p>{p.bio}</p>}
       {item && <p>По объекту «{item.title}»</p>}
       {p.hours && (
@@ -252,12 +331,7 @@ function Contact({
           {p.hours}
         </p>
       )}
-      {p.phone && (
-        <a className="primary contact" href={"tel:" + number}>
-          <Phone size={18} />
-          {p.phone}
-        </a>
-      )}
+      <AgentPhones p={p} />
       {p.telegram && (
         <a
           className="light contact"
@@ -278,7 +352,7 @@ function Contact({
           Написать в Telegram
         </a>
       )}
-      {!p.phone && !p.telegram && (
+      {!p.phone && !p.secondPhone && !p.telegram && (
         <>
           <p>Контакты пока не указаны.</p>
           {admin && (
@@ -436,7 +510,10 @@ function Details({
           </button>
         </div>
         {copy && <p role="status">{copy}</p>}
-        <h3>{x.kind}</h3>
+        <h3>
+          {x.kind}
+          {x.saleType && " · " + x.saleType}
+        </h3>
         <p>{x.description}</p>
         <div className="chips">
           {x.features
@@ -529,11 +606,9 @@ export default function Home({
     setFilters(initialFilters);
     setApplied(initialFilters);
   }
-  function jump() {
+  function jump(id = "catalog") {
     requestAnimationFrame(() =>
-      document
-        .querySelector("#catalog")
-        ?.scrollIntoView({ behavior: "smooth" }),
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }),
     );
   }
   function catalog(fav: boolean) {
@@ -547,7 +622,7 @@ export default function Home({
     (x) =>
       (!favorite || liked(x)) &&
       (!f.kind || x.kind === f.kind) &&
-      (!f.deal || x.deal === f.deal) &&
+      (!f.deal || x.deal === f.deal || x.saleType === f.deal) &&
       (!f.district || x.district === f.district) &&
       x.price >= +f.min &&
       (!f.max || x.price <= +f.max),
@@ -565,7 +640,15 @@ export default function Home({
       >
         Каталог
       </button>
-      <button onClick={() => open("about")}>О риэлторе</button>
+      <button
+        onClick={() => {
+          open(null);
+          jump("services");
+        }}
+      >
+        Услуги
+      </button>
+      <button onClick={() => open("about")}>О нас</button>
       <button onClick={() => open("contact")}>Контакты</button>
     </>
   );
@@ -622,7 +705,7 @@ export default function Home({
         <section className="hero">
           <div>
             <h1>Недвижимость {p.location.replace(/^([вВ]о?) /, "$1\u00a0")}</h1>
-            <p>Квартиры и номера для покупки и аренды</p>
+            <p>Покупка, продажа и аренда недвижимости</p>
           </div>
           <FiltersBar
             value={filters}
@@ -719,6 +802,7 @@ export default function Home({
                     {x.district}, {x.address}
                   </div>
                   <Info x={x} />
+                  {x.saleType && <small className="market">{x.saleType}</small>}
                 </div>
               </article>
             ))}
@@ -737,7 +821,7 @@ export default function Home({
                   ? "Нажмите на сердце у понравившегося объявления."
                   : visible.length
                     ? "Попробуйте другой район или измените цену."
-                    : "Свяжитесь с риэлтором для подбора жилья."}
+                    : "Свяжитесь с риэлтором для подбора недвижимости."}
               </p>
               <button
                 className="primary"
@@ -750,11 +834,16 @@ export default function Home({
             </div>
           )}
         </section>
+        <Services contact={() => open("contact")} />
       </main>
       <footer>
         {logo}
-        <button onClick={() => open("about")}>О риэлторе</button>
-        <button onClick={() => open("contact")}>{p.phone || "Контакты"}</button>
+        <button onClick={() => open("about")}>О нас</button>
+        {p.phone || p.secondPhone ? (
+          <AgentPhones p={p} />
+        ) : (
+          <button onClick={() => open("contact")}>Контакты</button>
+        )}
         {rights}
       </footer>
       {visible.some((x) => x.id.startsWith("demo-")) && (
